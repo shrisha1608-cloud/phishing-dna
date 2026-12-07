@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phishing DNA — SOC Incident Report</title>
+<style>
+  :root { --ink: #0f172a; --muted: #64748b; --line: #cbd5e1; --blue: #1557b0; --bg: #f8fafc; --danger: #dc2626; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; color: var(--ink); background: #e2e8f0; font-size: 12px; line-height: 1.45; }
+  .toolbar { position: sticky; top: 0; z-index: 10; background: #0f172a; color: #fff; padding: 10px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .toolbar b { font-size: 14px; }
+  .toolbar-actions { display: flex; gap: 8px; }
+  .toolbar button { border: 0; border-radius: 8px; padding: 8px 14px; font-weight: 700; cursor: pointer; font-size: 12px; }
+  .btn-print { background: #2563eb; color: #fff; }
+  .btn-close { background: #334155; color: #fff; }
+  .page { max-width: 210mm; margin: 18px auto; background: #fff; padding: 14mm; box-shadow: 0 8px 28px rgba(15,23,42,.15); }
+  h1 { text-align: center; margin: 0; font-size: 24px; letter-spacing: 1px; color: #10213d; }
+  .sub { text-align: center; color: var(--muted); font-size: 10px; letter-spacing: 1px; margin: 4px 0 14px; }
+  h2 { font-size: 12px; color: var(--blue); border-bottom: 1.5px solid #dbeafe; padding-bottom: 4px; margin: 16px 0 8px; letter-spacing: .5px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 11px; }
+  th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+  th { background: var(--blue); color: #fff; font-size: 10px; letter-spacing: .4px; }
+  .summary-table td { background: #eef4ff; font-weight: 700; }
+  .summary-table td:nth-child(odd) { color: #334155; width: 18%; }
+  .alert { margin-top: 10px; padding: 9px 12px; border: 1px solid #fecaca; background: #fef2f2; color: var(--danger); font-weight: 700; border-radius: 6px; }
+  .small { font-size: 10px; color: var(--muted); margin-top: 6px; }
+  pre { background: var(--bg); border: 1px solid var(--line); padding: 8px; border-radius: 6px; font-size: 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .kv p { margin: 3px 0; }
+  .footer { margin-top: 18px; padding-top: 8px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; font-size: 9.5px; color: var(--muted); }
+  @media print {
+    body { background: #fff; }
+    .toolbar { display: none !important; }
+    .page { margin: 0; box-shadow: none; padding: 0; max-width: none; }
+    @page { size: A4; margin: 12mm; }
+  }
+</style>
+</head>
+<body>
+  <div class="toolbar">
+    <b>Phishing DNA · Standalone SOC Incident Report</b>
+    <div class="toolbar-actions">
+      <button id="printBtn" class="btn-print" type="button">Print / Save as PDF</button>
+      <button id="closeBtn" class="btn-close" type="button">Close</button>
+    </div>
+  </div>
+  <main id="reportRoot" class="page">
+    <p>Loading incident report…</p>
+  </main>
+  <script src="report.js"></script>
+</body>
+</html>

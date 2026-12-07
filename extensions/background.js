@@ -1,31 +1,26 @@
+import { analyzeEmailPayload } from "./engine/engine.js";
+import { DEFAULT_SETTINGS } from "./engine/config.js";
+import { decodeHtmlEntities } from "./engine/utils.js";
+
 chrome.runtime.onInstalled.addListener(() => {
   chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: false }).catch(() => {});
 });
 
-function decodeHtmlEntities(str) {
-  return String(str || "")
-    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => {
-      try { return String.fromCodePoint(parseInt(hex, 16)); } catch { return _; }
-    })
-    .replace(/&#(\d+);/g, (_, dec) => {
-      try { return String.fromCodePoint(parseInt(dec, 10)); } catch { return _; }
-    })
-    .replace(/&lt;/gi, "<")
-    .replace(/&gt;/gi, ">")
-    .replace(/&quot;/gi, '"')
-    .replace(/&apos;|&#39;/gi, "'")
-    .replace(/&nbsp;/gi, " ")
-    .replace(/&amp;/gi, "&");
+async function getSettings() {
+  try {
+    const stored = await chrome.storage.local.get("settings");
+    return { ...DEFAULT_SETTINGS, ...(stored?.settings || {}) };
+  } catch {
+    return { ...DEFAULT_SETTINGS };
+  }
 }
 
 function extractRawFromShowOriginal(raw) {
   const text = String(raw || "");
   if (!text.trim()) return "";
-  // Already plain RFC822 headers (e.g., direct download response)
   if (/^(?:Delivered-To|Received|Return-Path|ARC-Seal|From|MIME-Version):/im.test(text.slice(0, 400)) && !/^\s*<!doctype|^\s*<html/i.test(text)) {
     return text;
   }
-  // Extract from Gmail's Show Original <pre id="raw_message_text"> or first <pre>
   const preIdMatch = text.match(/<pre\b[^>]*\bid=["']raw_message_text["'][^>]*>([\s\S]*?)<\/pre>/i);
   const preAnyMatch = preIdMatch || text.match(/<pre\b[^>]*>([\s\S]*?)<\/pre>/i);
   if (preAnyMatch) {
@@ -47,10 +42,54 @@ function gmailAccountBaseUrl(tabUrl) {
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message?.type === "OPEN_DASHBOARD") {
     chrome.sidePanel.open({
-      windowId: sender.tab?.windowId || chrome.windows.WINDOW_ID_CURRENT
+      windowId: message.windowId || sender.tab?.windowId || chrome.windows.WINDOW_ID_CURRENT
     })
       .then(() => sendResponse({ ok: true }))
       .catch(err => sendResponse({ ok: false, error: String(err) }));
+    return true;
+  }
+
+  if (message?.type === "GET_SETTINGS") {
+    getSettings()
+      .then(settings => sendResponse({ ok: true, settings }))
+      .catch(err => sendResponse({ ok: false, error: String(err) }));
+    return true;
+  }
+
+  if (message?.type === "SET_SETTINGS") {
+    (async () => {
+      try {
+        const current = await getSettings();
+        const next = {
+          ...current,
+          dnsLookupsEnabled: Boolean(message.settings?.dnsLookupsEnabled),
+          rdapEnabled: Boolean(message.settings?.rdapEnabled)
+        };
+        await chrome.storage.local.set({ settings: next });
+        sendResponse({ ok: true, settings: next });
+      } catch (err) {
+        sendResponse({ ok: false, error: String(err) });
+      }
+    })();
+    return true;
+  }
+
+  if (message?.type === "ANALYZE_EMAIL") {
+    (async () => {
+      try {
+        const settings = await getSettings();
+        const payload = message.payload || {};
+        const analysis = await analyzeEmailPayload(payload, {
+          dnsLookupsEnabled: settings.dnsLookupsEnabled,
+          rdapEnabled: settings.rdapEnabled,
+          dohEndpoint: settings.dohEndpoint
+        });
+        await chrome.storage.local.set({ latest: analysis, lastRequest: payload });
+        sendResponse({ ok: true, analysis });
+      } catch (err) {
+        sendResponse({ ok: false, error: String(err?.message || err) });
+      }
+    })();
     return true;
   }
 
@@ -104,7 +143,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           throw new Error("Gmail Show original response did not contain raw RFC822 headers.");
         }
 
-        // Split headers from body if huge, keeping full headers + head of message up to 200KB
         sendResponse({ ok: true, raw_headers: extracted.slice(0, 200000) });
       } catch (e) {
         sendResponse({ ok: false, error: String(e?.message || e) });

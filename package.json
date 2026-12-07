@@ -1,0 +1,10 @@
+{
+  "name": "phishing-dna",
+  "version": "11.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Standalone Chrome MV3 extension for explainable email security and SOC triage.",
+  "scripts": {
+    "test": "node --test tests/engine.test.js"
+  }
+}

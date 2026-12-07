@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Phishing DNA",
-  "version": "10.1.0",
-  "description": "Explainable email security with phishing risk, spam-vs-phishing classification, authentication, domain intelligence, network attribution, IOC extraction, and professional incident reporting.",
+  "version": "11.0.0",
+  "description": "Standalone explainable email security with phishing risk, spam-vs-phishing classification, authentication, domain intelligence, network attribution, IOC extraction, and SOC incident reporting.",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
@@ -12,13 +12,12 @@
     "activeTab",
     "scripting",
     "storage",
-    "sidePanel",
-    "downloads"
+    "sidePanel"
   ],
   "host_permissions": [
-    "http://127.0.0.1:8000/*",
-    "http://localhost:8000/*",
-    "https://mail.google.com/*"
+    "https://mail.google.com/*",
+    "https://rdap.org/*",
+    "https://cloudflare-dns.com/*"
   ],
   "action": {
     "default_title": "Analyze with Phishing DNA",
@@ -33,7 +32,8 @@
     "default_path": "sidepanel.html"
   },
   "background": {
-    "service_worker": "background.js"
+    "service_worker": "background.js",
+    "type": "module"
   },
   "content_scripts": [
     {

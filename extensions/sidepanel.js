@@ -270,7 +270,7 @@ function render(d) {
       </div>
       ${dns.length
         ? dns.map(x => `<div class="ip-row"><code>${esc(defang(x))}</code><span>DNS resolution of ${esc(defang(d.email.sender_domain))}</span></div>`).join("")
-        : "<div class='network-empty'>DNS lookups are off by default (enable with PHISHING_DNA_DNS=1) or no address resolved.</div>"
+        : "<div class='network-empty'>Optional DNS-over-HTTPS is off by default (enable in Settings) or no address resolved.</div>"
       }
     </div>
 
@@ -294,7 +294,7 @@ function render(d) {
         ? Object.entries(ipEnrichment).map(([ip, info]) =>
             `<div class="ip-row"><code>${esc(defang(ip))}</code><span>${esc(info.name || info.status || "No network name")}${info.country ? ` · ${esc(info.country)}` : ""}${info.cidr ? ` · ${esc(info.cidr)}` : ""}</span></div>`
           ).join("")
-        : "<div class='network-empty'>Optional IP RDAP is disabled (enable with PHISHING_DNA_RDAP=1) or no public IP was available.</div>"
+        : "<div class='network-empty'>Optional IP RDAP is off by default (enable in Settings) or no public IP was available.</div>"
       }
     </div>
 
@@ -329,7 +329,7 @@ function render(d) {
       <div><label>REGISTRATION DATE</label><b>${esc(rd.created || "Not available")}</b></div>
       <div><label>REGISTRAR</label><b>${esc(rd.registrar || "Not available")}</b></div>
     </div>
-    <p class="note">RDAP lookup is optional (PHISHING_DNA_RDAP=1) and never visits the sender website. Lookup failure is not treated as malicious.</p>
+    <p class="note">RDAP lookup is optional (off by default — enable in Settings) and never visits the sender website. Lookup failure is not treated as malicious.</p>
   `;
 
   $("campaign").innerHTML = `<b>${esc(d.campaign.status)}</b><p class="note">${esc(d.campaign.note)}</p>`;
@@ -368,37 +368,11 @@ $("download").onclick = async () => {
     return;
   }
   try {
-    showStatus("Generating professional SOC incident report…");
-    const raw = await chrome.storage.local.get("lastRequest");
-    const req = raw.lastRequest || {
-      sender: data.email.sender,
-      subject: data.email.subject,
-      body: data.email.body_preview,
-      links: data.iocs.urls,
-      attachments: data.attachments,
-      page_url: "",
-      page_title: "",
-      raw_headers: "",
-      mailed_by: data.authentication.mailed_by,
-      signed_by: data.authentication.signed_by
-    };
-    const r = await fetch("http://127.0.0.1:8000/report", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ analysis: data, email: req })
-    });
-    if (!r.ok) throw new Error("Report failed");
-    const blob = await r.blob();
-    const url = URL.createObjectURL(blob);
-    await chrome.downloads.download({
-      url,
-      filename: `PhishingDNA/${data.incident_id}-incident-report.pdf`,
-      saveAs: true
-    });
-    setTimeout(() => URL.revokeObjectURL(url), 30000);
-    showStatus("SOC incident PDF report generated.");
+    const reportUrl = chrome.runtime.getURL("report.html");
+    await chrome.tabs.create({ url: reportUrl });
+    showStatus("Opened print-friendly SOC incident report.");
   } catch (e) {
-    showStatus("Report generation failed. Verify the backend is running.");
+    showStatus("Could not open the incident report page.");
     console.error(e);
   }
 };

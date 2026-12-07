@@ -16,7 +16,7 @@
     </div>
     <div class="brand-text">
       <b>Phishing DNA</b>
-      <small><span id="apiDot" class="api-dot"></span><span id="apiLabel">Explainable Email Security</span></small>
+      <small>Explainable Email Security · 100% Local</small>
     </div>
     <button id="theme" class="icon" title="Toggle theme" aria-label="Toggle dark mode">☀</button>
   </header>
@@ -49,6 +49,19 @@
       <span id="fileName"></span>
       <button id="clearFile" type="button" title="Clear file">✕</button>
     </div>
+  </details>
+
+  <details class="card fallback" id="settingsDetails">
+    <summary>Settings · Optional Network Lookups</summary>
+    <p class="muted">Core analysis runs 100% offline in Chrome. Optional lookups below are <b>OFF by default</b>:</p>
+    <label class="setting-row">
+      <input id="optDns" type="checkbox">
+      <span><b>DNS-over-HTTPS (DoH)</b><small>Sends sender &amp; URL domain names to <code>cloudflare-dns.com</code> to resolve destination IPs.</small></span>
+    </label>
+    <label class="setting-row">
+      <input id="optRdap" type="checkbox">
+      <span><b>RDAP Domain &amp; IP Context</b><small>Sends sender domain &amp; public IPs to <code>rdap.org</code> for registration age &amp; network owner.</small></span>
+    </label>
   </details>
 
   <button id="analyze" class="primary" type="button">
@@ -111,14 +124,6 @@
 
   <div id="status" class="status"></div>
   <div id="error" class="error hidden"></div>
-  <div id="serverError" class="error server-error hidden" role="alert">
-    <b>Cannot reach Phishing DNA backend at 127.0.0.1:8000</b>
-    <span>Start the local API with <code>python main.py</code> inside <code>backend/</code>, then retry.</span>
-    <div class="error-actions">
-      <button id="retryServer" type="button">Retry</button>
-      <a href="setup.html" target="_blank">Setup guide</a>
-    </div>
-  </div>
 
   <script src="popup.js"></script>
 </body>

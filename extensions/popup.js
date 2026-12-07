@@ -1,7 +1,6 @@
 let latest = null;
 let cachedData = null;
 const $ = id => document.getElementById(id);
-const API_BASE = "http://127.0.0.1:8000";
 
 async function currentTab() {
   return (await chrome.tabs.query({ active: true, currentWindow: true }))[0];
@@ -22,20 +21,27 @@ function isGmail(tab) {
   }
 }
 
-async function checkBackendHealth() {
-  const dot = $("apiDot");
-  const label = $("apiLabel");
+async function loadSettings() {
   try {
-    const res = await fetch(`${API_BASE}/`, { method: "GET" });
-    if (res.ok) {
-      dot.className = "api-dot online";
-      label.textContent = "Backend online · Ready";
-      return true;
+    const res = await chrome.runtime.sendMessage({ type: "GET_SETTINGS" });
+    if (res?.ok && res.settings) {
+      $("optDns").checked = Boolean(res.settings.dnsLookupsEnabled);
+      $("optRdap").checked = Boolean(res.settings.rdapEnabled);
     }
   } catch {}
-  dot.className = "api-dot offline";
-  label.textContent = "Backend offline · 127.0.0.1:8000";
-  return false;
+}
+
+async function saveSettings() {
+  try {
+    await chrome.runtime.sendMessage({
+      type: "SET_SETTINGS",
+      settings: {
+        dnsLookupsEnabled: $("optDns").checked,
+        rdapEnabled: $("optRdap").checked
+      }
+    });
+    $("status").textContent = "Lookup settings saved. Re-run Analyze Email to apply.";
+  } catch {}
 }
 
 async function extract() {
@@ -80,10 +86,9 @@ function showContentScriptError() {
 function updateGauge(score) {
   const ring = $("scoreRing");
   if (!ring) return;
-  const circumference = 2 * Math.PI * 50; // 314.16
+  const circumference = 2 * Math.PI * 50;
   const clamped = Math.max(0, Math.min(100, Number(score) || 0));
-  const offset = circumference * (1 - clamped / 100);
-  ring.style.strokeDashoffset = String(offset);
+  ring.style.strokeDashoffset = String(circumference * (1 - clamped / 100));
   ring.className.baseVal = "ring-fill " + (clamped >= 55 ? "bad" : clamped >= 25 ? "warn" : "good");
 }
 
@@ -110,7 +115,6 @@ function updateFileBadge() {
 
 async function analyze() {
   $("error").classList.add("hidden");
-  $("serverError").classList.add("hidden");
   $("status").textContent = "";
   setLoading(true);
   let headerFetchError = "";
@@ -154,18 +158,15 @@ async function analyze() {
       }
     }
 
-    const response = await fetch(`${API_BASE}/analyze`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(data)
+    const response = await chrome.runtime.sendMessage({
+      type: "ANALYZE_EMAIL",
+      payload: data
     });
-    if (!response.ok) throw new Error(`Backend returned HTTP ${response.status}`);
+    if (!response?.ok) {
+      throw new Error(response?.error || "Local analysis engine failed.");
+    }
 
-    latest = await response.json();
-    await chrome.storage.local.set({ latest, lastRequest: data });
-
-    $("apiDot").className = "api-dot online";
-    $("apiLabel").textContent = "Backend online · Ready";
+    latest = response.analysis;
 
     const displaySender = latest.email?.sender || data.sender || "Sender not extracted";
     const displaySubject = latest.email?.subject || data.subject || "Subject not extracted";
@@ -200,24 +201,18 @@ async function analyze() {
       : '<div class="muted">No phishing risk indicators fired for this message.</div>';
 
     if (data.raw_eml) {
-      $("status").textContent = "Analyzed uploaded .eml with full headers and attachments.";
+      $("status").textContent = "Analyzed uploaded .eml locally with full headers & attachments.";
     } else if (data.raw_headers) {
       $("status").textContent = originIp
-        ? `Raw headers fetched · Origin IP ${originIp} captured.`
-        : "Raw authentication & transport headers included.";
+        ? `Raw headers analyzed locally · Origin IP ${originIp} captured.`
+        : "Raw authentication & transport headers analyzed locally.";
     } else {
       $("status").textContent = headerFetchError
         ? "Raw headers unavailable automatically. Paste Show original headers or load .eml."
-        : "Analyzed visible Gmail content. Expand fallback to paste raw headers for IP & SPF/DKIM/DMARC.";
+        : "Analyzed visible Gmail content locally. Expand fallback for raw headers/.eml.";
     }
   } catch (e) {
-    if (e instanceof TypeError && /fetch/i.test(e.message || "")) {
-      $("serverError").classList.remove("hidden");
-      $("apiDot").className = "api-dot offline";
-      $("apiLabel").textContent = "Backend offline · 127.0.0.1:8000";
-    } else {
-      showError(e.message || "Analysis failed. Check the message and try again.");
-    }
+    showError(e.message || "Analysis failed. Check the message and try again.");
     console.error(e);
   } finally {
     setLoading(false);
@@ -225,7 +220,9 @@ async function analyze() {
 }
 
 $("analyze").onclick = analyze;
-$("retryServer").onclick = analyze;
+$("optDns").addEventListener("change", saveSettings);
+$("optRdap").addEventListener("change", saveSettings);
+
 $("reloadGmail").onclick = async () => {
   const tab = await currentTab();
   if (tab?.id) chrome.tabs.reload(tab.id);
@@ -284,7 +281,7 @@ dropZone?.addEventListener("drop", e => {
 (async () => {
   const st = await chrome.storage.local.get(["theme", "themeVersion"]);
   await setTheme(st.themeVersion === 10 && st.theme ? st.theme : "light");
-  checkBackendHealth();
+  await loadSettings();
 
   try {
     const d = await extract();
