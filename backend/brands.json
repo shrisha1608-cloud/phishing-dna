@@ -1,0 +1,156 @@
+{
+  "brands": {
+    "paypal": [
+      "paypal.com",
+      "paypal.me",
+      "paypal.co.uk",
+      "paypal.ca",
+      "paypal.de",
+      "paypal.fr",
+      "paypal.com.au"
+    ],
+    "microsoft": [
+      "microsoft.com",
+      "microsoftonline.com",
+      "live.com",
+      "outlook.com",
+      "office.com",
+      "microsoft365.com",
+      "office365.com",
+      "azure.com",
+      "windows.com",
+      "xbox.com",
+      "sharepoint.com"
+    ],
+    "google": [
+      "google.com",
+      "google.co.in",
+      "gmail.com",
+      "youtube.com",
+      "google.co.uk",
+      "google.com.au",
+      "google.de",
+      "google.fr",
+      "google.ca"
+    ],
+    "apple": [
+      "apple.com",
+      "icloud.com",
+      "me.com",
+      "apple.co.uk",
+      "apple.com.au",
+      "apple.ca",
+      "apple.de",
+      "apple.fr"
+    ],
+    "amazon": [
+      "amazon.com",
+      "amazon.in",
+      "amazon.co.uk",
+      "amazon.ca",
+      "amazon.com.au",
+      "amazon.de",
+      "amazon.fr",
+      "amazon.co.jp",
+      "amazon.es",
+      "amazon.it"
+    ],
+    "netflix": [
+      "netflix.com"
+    ],
+    "docusign": [
+      "docusign.com",
+      "docusign.net"
+    ],
+    "dropbox": [
+      "dropbox.com"
+    ],
+    "linkedin": [
+      "linkedin.com"
+    ],
+    "instagram": [
+      "instagram.com"
+    ],
+    "facebook": [
+      "facebook.com",
+      "meta.com"
+    ],
+    "github": [
+      "github.com"
+    ],
+    "sbi": [
+      "sbi.co.in",
+      "sbi.bank.in"
+    ],
+    "unstop": [
+      "unstop.com",
+      "unstop.email"
+    ],
+    "hsbc": [
+      "hsbc.com",
+      "hsbc.co.uk"
+    ],
+    "chase": [
+      "chase.com"
+    ],
+    "wells fargo": [
+      "wellsfargo.com"
+    ],
+    "hdfc": [
+      "hdfcbank.com",
+      "hdfc.com"
+    ],
+    "icici": [
+      "icicibank.com"
+    ],
+    "axis": [
+      "axisbank.com"
+    ],
+    "paytm": [
+      "paytm.com"
+    ],
+    "phonepe": [
+      "phonepe.com"
+    ],
+    "irctc": [
+      "irctc.co.in"
+    ],
+    "aadhaar": [
+      "uidai.gov.in"
+    ],
+    "income tax": [
+      "incometax.gov.in"
+    ],
+    "india post": [
+      "indiapost.gov.in"
+    ],
+    "dhl": [
+      "dhl.com"
+    ],
+    "fedex": [
+      "fedex.com"
+    ]
+  },
+  "trusted_orgs": {
+    "microsoft": [
+      "microsoft.com",
+      "microsoftonline.com",
+      "live.com",
+      "outlook.com"
+    ],
+    "google": [
+      "google.com",
+      "google.co.in",
+      "gmail.com",
+      "youtube.com"
+    ],
+    "sbi": [
+      "sbi.co.in",
+      "sbi.bank.in"
+    ],
+    "unstop": [
+      "unstop.com",
+      "unstop.email"
+    ]
+  }
+}

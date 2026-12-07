@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phishing DNA</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="popup">
+  <header class="brand">
+    <div class="shield" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2L4 5v6c0 5.55 3.84 10.74 8 12 4.16-1.26 8-6.45 8-12V5l-8-3z"/>
+        <path d="M9.5 8.5c2 1.2 3 2.3 5 3.5M14.5 8.5c-2 1.2-3 2.3-5 3.5M9.5 14.5c2-1.2 3-2.3 5-3.5" stroke-width="1.7"/>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <b>Phishing DNA</b>
+      <small><span id="apiDot" class="api-dot"></span><span id="apiLabel">Explainable Email Security</span></small>
+    </div>
+    <button id="theme" class="icon" title="Toggle theme" aria-label="Toggle dark mode">☀</button>
+  </header>
+
+  <section class="card context-card">
+    <label>CURRENT MESSAGE</label>
+    <div id="context" class="context">Reading current email…</div>
+  </section>
+
+  <div id="contentScriptError" class="error content-script-error hidden" role="alert">
+    <b>Gmail tab needs a quick reload</b>
+    <span>The Phishing DNA content script did not respond. Reload this Gmail tab, then reopen the popup.</span>
+    <button id="reloadGmail" type="button">Reload Gmail tab</button>
+  </div>
+
+  <div id="messagePicker" class="card hidden">
+    <label for="messageSelect">MESSAGE IN THREAD</label>
+    <select id="messageSelect"></select>
+  </div>
+
+  <details class="card fallback" id="fallbackDetails">
+    <summary>Paste raw headers or load .eml</summary>
+    <p class="muted">If Gmail’s Show original view is unavailable, paste original headers or drop a saved <code>.eml</code> file.</p>
+    <textarea id="rawHeaders" placeholder="Paste original RFC822 email headers here…"></textarea>
+    <label class="file-label">
+      <input id="emlFile" type="file" accept=".eml,message/rfc822">
+    </label>
+    <div id="dropZone" class="drop-zone">Drop a <b>.eml</b> file here</div>
+    <div id="fileBadge" class="file-badge hidden">
+      <span id="fileName"></span>
+      <button id="clearFile" type="button" title="Clear file">✕</button>
+    </div>
+  </details>
+
+  <button id="analyze" class="primary" type="button">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+    </svg>
+    <span>Analyze Email</span>
+  </button>
+
+  <div id="loading" class="loading hidden">
+    <div class="spinner"></div>
+    <span>Analyzing headers, links &amp; threat DNA…</span>
+  </div>
+
+  <section id="result" class="hidden">
+    <div class="scoreCard">
+      <div class="gauge-wrap">
+        <svg class="ring-svg" viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="ring-track" cx="60" cy="60" r="50"/>
+          <circle id="scoreRing" class="ring-fill" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+        </svg>
+        <div class="ring-center">
+          <div id="score" class="score-value">--</div>
+          <span class="score-max">/100</span>
+        </div>
+      </div>
+      <strong id="verdict" class="verdict-badge">Waiting</strong>
+      <small id="confidence" class="muted"></small>
+
+      <div class="telemetry-grid">
+        <div class="tele-item">
+          <label>SPAM / BULK</label>
+          <b id="spamScore">--</b>
+        </div>
+        <div class="tele-item">
+          <label>CLASS</label>
+          <b id="classification">--</b>
+        </div>
+        <div class="tele-item">
+          <label>ORIGIN IP</label>
+          <b id="originIp" class="mono">Not exposed</b>
+        </div>
+        <div class="tele-item">
+          <label>AUTH</label>
+          <div id="authMini" class="auth-mini"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Top Evidence</h3>
+      <div id="evidence"></div>
+    </div>
+
+    <button id="dashboard" class="secondary" type="button">
+      <span>Open Full SOC Dashboard</span>
+      <span aria-hidden="true">→</span>
+    </button>
+  </section>
+
+  <div id="status" class="status"></div>
+  <div id="error" class="error hidden"></div>
+  <div id="serverError" class="error server-error hidden" role="alert">
+    <b>Cannot reach Phishing DNA backend at 127.0.0.1:8000</b>
+    <span>Start the local API with <code>python main.py</code> inside <code>backend/</code>, then retry.</span>
+    <div class="error-actions">
+      <button id="retryServer" type="button">Retry</button>
+      <a href="setup.html" target="_blank">Setup guide</a>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

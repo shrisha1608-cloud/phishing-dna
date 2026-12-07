@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phishing DNA Dashboard</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="dashboard">
+<header>
+  <div class="brand">
+    <div class="shield" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2L4 5v6c0 5.55 3.84 10.74 8 12 4.16-1.26 8-6.45 8-12V5l-8-3z"/>
+        <path d="M9.5 8.5c2 1.2 3 2.3 5 3.5M14.5 8.5c-2 1.2-3 2.3-5 3.5M9.5 14.5c2-1.2 3-2.3 5-3.5" stroke-width="1.7"/>
+      </svg>
+    </div>
+    <div>
+      <b>Phishing DNA</b>
+      <small id="incidentSubtitle">SOC Investigation Dashboard · Explainable by design</small>
+    </div>
+  </div>
+  <button id="theme" class="icon" title="Toggle theme" aria-label="Toggle dark mode">☀</button>
+</header>
+
+<main>
+  <div id="loading" class="loading-main">
+    <div class="spinner large"></div>
+    <p>Loading analysis…</p>
+  </div>
+
+  <section id="content" class="hidden">
+    <section class="hero">
+      <div class="hero-top">
+        <div class="gauge-wrap small-gauge">
+          <svg class="ring-svg" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="ring-track" cx="60" cy="60" r="50"/>
+            <circle id="heroRing" class="ring-fill" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+          </svg>
+          <div class="ring-center">
+            <div id="score" class="big">--</div>
+            <span class="score-max">/100</span>
+          </div>
+        </div>
+        <div class="hero-meta">
+          <label>PHISHING RISK</label>
+          <strong id="verdict" class="verdict-badge">No analysis loaded</strong>
+          <p id="explanation" class="plain-explanation"></p>
+        </div>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="kpi-card">
+          <label>CONFIDENCE</label>
+          <b id="confidence">--%</b>
+        </div>
+        <div class="kpi-card">
+          <label>SPAM / BULK</label>
+          <b id="spamScore">--/100</b>
+        </div>
+        <div class="kpi-card">
+          <label>ORIGIN IP</label>
+          <b id="heroIp" class="mono">Not exposed</b>
+        </div>
+      </div>
+      <div class="score-sub">Classification: <b id="classification">--</b></div>
+    </section>
+
+    <nav id="tabs" class="tabs" aria-label="Analysis sections">
+      <button data-tab="overview" class="active">Overview</button>
+      <button data-tab="evidence">Evidence <span id="badgeEvidence" class="tab-count">0</span></button>
+      <button data-tab="network">Network <span id="badgeNetwork" class="tab-count">0</span></button>
+      <button data-tab="auth">Auth &amp; Domain</button>
+      <button data-tab="iocs">IOCs</button>
+    </nav>
+
+    <section data-panel="overview" class="tab-panel">
+      <section class="card">
+        <h3>Email Context</h3>
+        <div class="kv">
+          <label>SENDER</label><b id="sender">—</b>
+          <label>DOMAIN</label><b id="senderDomain">—</b>
+          <label>SUBJECT</label><b id="subject">—</b>
+        </div>
+      </section>
+      <section class="card">
+        <h3>Extracted Links</h3>
+        <div id="urls"></div>
+        <p class="note">Destinations are parsed structurally on your machine. No URL is ever requested or visited.</p>
+      </section>
+      <section class="card action">
+        <h3>Recommended Action</h3>
+        <p id="action">—</p>
+      </section>
+    </section>
+
+    <section data-panel="evidence" class="tab-panel hidden">
+      <section class="card">
+        <div class="card-head-row">
+          <h3>Evidence &amp; Indicators</h3>
+          <div class="filter-wrap">
+            <label for="severityFilter">SEVERITY</label>
+            <select id="severityFilter">
+              <option value="ALL">All</option>
+              <option>CRITICAL</option>
+              <option>HIGH</option>
+              <option>MEDIUM</option>
+              <option>LOW</option>
+              <option>INFO</option>
+            </select>
+          </div>
+        </div>
+        <div id="indicators"></div>
+      </section>
+      <section class="card">
+        <h3>Threat DNA Profile</h3>
+        <div id="dna"></div>
+      </section>
+      <section class="card">
+        <h3>Context &amp; Benign Signals</h3>
+        <div id="campaign"></div>
+        <div id="legitimacy"></div>
+      </section>
+    </section>
+
+    <section data-panel="network" class="tab-panel hidden">
+      <section class="card">
+        <h3>Network Hops &amp; Attribution</h3>
+        <div id="network"></div>
+      </section>
+    </section>
+
+    <section data-panel="auth" class="tab-panel hidden">
+      <section class="card">
+        <h3>Email Authentication</h3>
+        <div id="auth"></div>
+      </section>
+      <section class="card">
+        <h3>Domain Intelligence</h3>
+        <div id="domainIntel"></div>
+      </section>
+    </section>
+
+    <section data-panel="iocs" class="tab-panel hidden">
+      <section class="card">
+        <h3>Indicators of Compromise</h3>
+        <div class="export-row">
+          <button id="copyIocs" type="button">Copy IOCs</button>
+          <button id="exportJson" type="button">Export JSON</button>
+          <button id="exportCsv" type="button">Export CSV</button>
+          <button id="download" class="btn-pdf" type="button">Export PDF Report</button>
+        </div>
+        <div id="iocs"></div>
+      </section>
+    </section>
+  </section>
+
+  <div id="status" class="status"></div>
+  <div id="error" class="error hidden"></div>
+</main>
+
+<script src="sidepanel.js"></script>
+</body>
+</html>
