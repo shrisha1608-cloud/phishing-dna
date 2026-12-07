@@ -494,6 +494,7 @@ export async function buildAnalysis(req = {}, opts = {}) {
     network: {
       source_ips: sourceIps,
       source_ip: ipEvidence.origin_ip,
+      origin_ip_source: ipEvidence.origin_ip_source || "none",
       hops: ipEvidence.hops,
       trusted_client_ips: ipEvidence.trusted_client_ips,
       client_ip_claims: ipEvidence.client_ip_claims,

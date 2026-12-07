@@ -202,28 +202,28 @@ export function parseHeaderIpEvidence(headers) {
 
   // Higher-quality client-ip evidence from receiver-authored authentication headers.
   const trustedClients = [];
+  const trustedSourceMap = new Map();
   const stripIp = s => String(s || "").replace(/^[\[\](),;]+|[\[\](),;]+$/g, "").replace(/^IPv6:/i, "");
+  const recordTrusted = (ip, source) => {
+    if (!validIp(ip)) return;
+    trustedClients.push(ip);
+    if (!trustedSourceMap.has(ip)) trustedSourceMap.set(ip, source);
+  };
 
   for (const value of msg.getAll("Received-SPF")) {
     const m = value.match(/\bclient-ip\s*=\s*\[?([^\]\s;),]+)/i);
-    if (m) {
-      const ip = stripIp(m[1]);
-      if (validIp(ip)) trustedClients.push(ip);
-    }
+    if (m) recordTrusted(stripIp(m[1]), "Received-SPF client-ip");
     for (const dm of value.matchAll(/designates\s+\[?([^\]\s;),]+)\]?\s+as\s+permitted\s+sender/gi)) {
-      const ip = stripIp(dm[1]);
-      if (validIp(ip)) trustedClients.push(ip);
+      recordTrusted(stripIp(dm[1]), "Received-SPF client-ip");
     }
   }
 
   for (const value of msg.getAll("Authentication-Results")) {
     for (const m of value.matchAll(/\b(?:smtp\.client-ip|client-ip)\s*=\s*\[?([^\]\s;),]+)/gi)) {
-      const ip = stripIp(m[1]);
-      if (validIp(ip)) trustedClients.push(ip);
+      recordTrusted(stripIp(m[1]), "Authentication-Results");
     }
     for (const dm of value.matchAll(/designates\s+\[?([^\]\s;),]+)\]?\s+as\s+permitted\s+sender/gi)) {
-      const ip = stripIp(dm[1]);
-      if (validIp(ip)) trustedClients.push(ip);
+      recordTrusted(stripIp(dm[1]), "Authentication-Results");
     }
   }
 
@@ -244,10 +244,12 @@ export function parseHeaderIpEvidence(headers) {
 
   const publicIps = chainIps.filter(ip => classifyIp(ip) === "public");
   let origin = dedupTrusted.find(ip => classifyIp(ip) === "public") || null;
+  let originSource = origin ? (trustedSourceMap.get(origin) || "Received-SPF client-ip") : "none";
   if (!origin) {
     for (const h of hops) {
       if (h.public_ips.length > 0) {
         origin = h.public_ips[0];
+        originSource = "Received hop";
         break;
       }
     }
@@ -261,6 +263,7 @@ export function parseHeaderIpEvidence(headers) {
     client_ip_claims: claims,
     trusted_client_ips: dedupTrusted,
     origin_ip: origin,
+    origin_ip_source: originSource,
     earliest_public_ip: origin,
     hops,
     ip_classifications: classifications

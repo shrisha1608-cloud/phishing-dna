@@ -122,6 +122,15 @@
     </button>
   </section>
 
+  <details class="card fallback" id="diagnosticsDetails">
+    <summary>Troubleshooting</summary>
+    <p class="muted">Step-by-step live Gmail diagnostic trace (no email content, addresses, or tokens).</p>
+    <div id="diagList" class="diag-list">
+      <div class="muted">Run Analyze Email to populate diagnostics.</div>
+    </div>
+    <button id="copyDiag" class="secondary diag-copy-btn" type="button">Copy diagnostics</button>
+  </details>
+
   <div id="status" class="status"></div>
   <div id="error" class="error hidden"></div>
 

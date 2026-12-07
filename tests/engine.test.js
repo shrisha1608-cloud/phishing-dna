@@ -209,3 +209,16 @@ test("bundled PSL handles multi-part ccTLDs and brand lookalikes", () => {
   const matches = brandMatches("secure.paypal-login.co.uk");
   assert.ok(matches.length > 0 && matches[0].brand === "Paypal" && matches[0].official === false);
 });
+
+test("origin_ip_source distinguishes Received-SPF, Authentication-Results, and Received hop", async () => {
+  assert.equal(parseHeaderIpEvidence(GMAIL).origin_ip_source, "Received-SPF client-ip");
+  assert.equal(parseHeaderIpEvidence(OFFICE365).origin_ip_source, "Received hop");
+  assert.equal(parseHeaderIpEvidence(POSTFIX).origin_ip_source, "Received hop");
+
+  const authResultsOnly =
+    "Authentication-Results: mx.example.com; spf=pass smtp.client-ip=93.184.216.34\n" +
+    "From: Sender <s@example.com>\n";
+  const res = await buildAnalysis({ sender: "s@example.com", subject: "Hi", body: "Test", raw_headers: authResultsOnly });
+  assert.equal(res.network.origin_ip_source, "Authentication-Results");
+  assert.equal(res.network.earliest_public_ip, "93.184.216.34");
+});
